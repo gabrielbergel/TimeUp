@@ -13,7 +13,7 @@ app = FastAPI(
 # Configuração CORS (Permite que o frontend React acesse a API)
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173"],
+    allow_origins=["http://localhost:5173", "https://timeup-mu.vercel.app/login"],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
