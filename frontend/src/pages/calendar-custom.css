@@ -1,0 +1,8 @@
+/* Estilo base para os dias com tarefas */
+.task-completed { background-color: #e5e7eb !important; color: #9ca3af !important; border-radius: 8px; }
+.task-academic { background-color: #dbeafe !important; border-bottom: 4px solid #2563eb !important; border-radius: 8px; }
+.task-home { background-color: #dcfce7 !important; border-bottom: 4px solid #16a34a !important; border-radius: 8px; }
+
+/* Ajuste do calendário para combinar com o layout */
+.react-calendar { width: 100% !important; border: none !important; font-family: inherit; }
+.react-calendar__tile--now { background: #fef9c3 !important; }
