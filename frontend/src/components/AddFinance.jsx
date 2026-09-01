@@ -2,6 +2,9 @@ import { useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 
 export default function AddFinance({ onFinanceAdded, onCancel }) {
+  // Adicionando a variável dinâmica para a API
+  const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000';
+  
   const [title, setTitle] = useState('');
   const [amount, setAmount] = useState('');
   const [dueDate, setDueDate] = useState('');
@@ -26,7 +29,8 @@ export default function AddFinance({ onFinanceAdded, onCancel }) {
     try {
       const token = await currentUser.getIdToken();
 
-      const response = await fetch('http://localhost:8000/finances/', {
+      // Substituindo o localhost fixo pela variável API_URL
+      const response = await fetch(`${API_URL}/finances/`, {
         method: 'POST',
         headers: { 
           'Content-Type': 'application/json',

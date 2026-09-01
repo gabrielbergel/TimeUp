@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 
 export default function AddTask({ onTaskAdded, onCancel }) {
+  const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000';
   const [title, setTitle] = useState('');
   const [deadline, setDeadline] = useState('');
   const [category, setCategory] = useState('academic');
@@ -25,7 +26,8 @@ export default function AddTask({ onTaskAdded, onCancel }) {
     try {
       const token = await currentUser.getIdToken(); 
 
-      const response = await fetch('http://localhost:8000/tasks/', {
+      // CORREÇÃO: Utilizando a variável API_URL (com crases) no lugar do localhost fixo
+      const response = await fetch(`${API_URL}/tasks/`, {
         method: 'POST',
         headers: { 
           'Content-Type': 'application/json',
