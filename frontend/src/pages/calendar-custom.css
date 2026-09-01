@@ -1,8 +1,17 @@
-/* Estilo base para os dias com tarefas */
-.task-completed { background-color: #e5e7eb !important; color: #9ca3af !important; border-radius: 8px; }
-.task-academic { background-color: #dbeafe !important; border-bottom: 4px solid #2563eb !important; border-radius: 8px; }
-.task-home { background-color: #dcfce7 !important; border-bottom: 4px solid #16a34a !important; border-radius: 8px; }
+/* Conta pendente - Amarelo */
+.react-calendar__tile.finance-pending {
+  background-color: #fef08a; /* yellow-200 */
+  border-bottom: 3px solid #eab308; /* yellow-500 */
+  color: #854d0e;
+  border-radius: 8px;
+  font-weight: bold;
+}
 
-/* Ajuste do calendário para combinar com o layout */
-.react-calendar { width: 100% !important; border: none !important; font-family: inherit; }
-.react-calendar__tile--now { background: #fef9c3 !important; }
+/* Múltiplos tipos de pendências (Ex: Prova + Conta) - Roxo */
+.react-calendar__tile.item-multi {
+  background-color: #e9d5ff; /* purple-200 */
+  border-bottom: 3px solid #9333ea; /* purple-600 */
+  color: #4c1d95;
+  border-radius: 8px;
+  font-weight: bold;
+}

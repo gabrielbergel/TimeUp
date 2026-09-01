@@ -8,7 +8,6 @@ export default function CalendarView() {
   const { tasks, finances, loading } = useTimeUpData();
   const [selectedDate, setSelectedDate] = useState(new Date());
 
-  // Função para padronizar a data no formato YYYY-MM-DD, igual vem da API
   const getLocalDateString = (date) => {
     const year = date.getFullYear();
     const month = String(date.getMonth() + 1).padStart(2, '0');
@@ -20,13 +19,34 @@ export default function CalendarView() {
     if (view !== 'month') return;
     
     const dateStr = getLocalDateString(date);
-    const dayTasks = tasks.filter(t => t.deadline.startsWith(dateStr));
-
-    if (dayTasks.length === 0) return null;
-    if (dayTasks.every(t => t.status === 'completed')) return 'task-completed';
     
-    const pending = dayTasks.find(t => t.status !== 'completed');
-    return pending.category === 'academic' ? 'task-academic' : 'task-home';
+    // Filtra tarefas e finanças do dia
+    const dayTasks = tasks.filter(t => t.deadline.startsWith(dateStr));
+    const dayFinances = finances.filter(f => f.dueDate.startsWith(dateStr));
+
+    if (dayTasks.length === 0 && dayFinances.length === 0) return null;
+
+    // Filtra apenas o que está pendente
+    const pendingTasks = dayTasks.filter(t => t.status !== 'completed');
+    const pendingFinances = dayFinances.filter(f => f.paymentStatus !== 'paid');
+
+    // Se tem coisas no dia, mas nada pendente, marca como concluído
+    if (pendingTasks.length === 0 && pendingFinances.length === 0) return 'task-completed';
+    
+    // Mapeia os tipos de pendências do dia
+    const pendingTypes = new Set();
+    pendingTasks.forEach(t => pendingTypes.add(t.category)); // adiciona 'academic' ou 'home'
+    if (pendingFinances.length > 0) pendingTypes.add('finance'); // adiciona 'finance'
+
+    // Se houver mais de um tipo de pendência (ex: conta + prova), usa a classe múltipla
+    if (pendingTypes.size > 1) return 'item-multi';
+    
+    // Retorna a classe específica caso seja apenas um tipo
+    if (pendingTypes.has('finance')) return 'finance-pending';
+    if (pendingTypes.has('academic')) return 'task-academic';
+    if (pendingTypes.has('home')) return 'task-home';
+
+    return null;
   };
 
   const formatDate = (dateString) => {
@@ -37,7 +57,6 @@ export default function CalendarView() {
     return <div className="text-center p-10">Carregando calendário...</div>;
   }
 
-  // Filtra as atividades do dia clicado
   const selectedDateStr = getLocalDateString(selectedDate);
   const dayTasks = tasks.filter(t => t.deadline.startsWith(selectedDateStr));
   const dayFinances = finances.filter(f => f.dueDate.startsWith(selectedDateStr));
@@ -47,7 +66,6 @@ export default function CalendarView() {
       <h1 className="text-3xl font-bold text-gray-800 mb-6">Agenda Completa</h1>
       
       <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-        {/* Coluna 1: O Calendário */}
         <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
           <Calendar 
             onChange={setSelectedDate} 
@@ -55,21 +73,22 @@ export default function CalendarView() {
             tileClassName={getTileClassName}
             className="w-full border-none rounded-lg text-lg"
           />
+          {/* LEGENDA ATUALIZADA */}
           <div className="mt-6 flex flex-col gap-2 text-sm text-gray-600 border-t pt-4">
-            <div className="flex items-center gap-2"><span className="w-4 h-4 rounded-full bg-blue-200 border-b-2 border-blue-600"></span> Tarefa Acadêmica Pendente</div>
-            <div className="flex items-center gap-2"><span className="w-4 h-4 rounded-full bg-green-200 border-b-2 border-green-600"></span> Limpeza/Casa Pendente</div>
+            <div className="flex items-center gap-2"><span className="w-4 h-4 rounded-full bg-purple-200 border-b-2 border-purple-600"></span> Múltiplas Pendências</div>
+            <div className="flex items-center gap-2"><span className="w-4 h-4 rounded-full bg-yellow-200 border-b-2 border-yellow-500"></span> Conta Pendente</div>
+            <div className="flex items-center gap-2"><span className="w-4 h-4 rounded-full bg-blue-200 border-b-2 border-blue-600"></span> Tarefa Acadêmica</div>
+            <div className="flex items-center gap-2"><span className="w-4 h-4 rounded-full bg-green-200 border-b-2 border-green-600"></span> Tarefa de Casa</div>
             <div className="flex items-center gap-2"><span className="w-4 h-4 rounded-full bg-gray-200"></span> Tudo Concluído</div>
           </div>
         </div>
 
-        {/* Coluna 2: Lista de atividades do dia selecionado */}
         <div className="bg-gray-50 p-6 rounded-xl border border-gray-200">
           <h2 className="text-xl font-semibold text-gray-800 mb-4 pb-2 border-b">
             Compromissos do dia {selectedDate.toLocaleDateString('pt-BR')}
           </h2>
 
           <div className="space-y-6">
-            {/* Bloco de Tarefas */}
             <div>
               <h3 className="font-medium text-gray-600 mb-2">Tarefas ({dayTasks.length})</h3>
               {dayTasks.length === 0 ? (
@@ -91,7 +110,6 @@ export default function CalendarView() {
               )}
             </div>
 
-            {/* Bloco de Finanças */}
             <div>
               <h3 className="font-medium text-gray-600 mb-2">Contas ({dayFinances.length})</h3>
               {dayFinances.length === 0 ? (
